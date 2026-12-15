@@ -282,6 +282,7 @@ struct game_t
     // Settings
     bool check_sanity = false;
     bool extended_names = false;
+    int complevel = -1;
 
     // JSON structures which need to be preserved unchanged and put in output
     Json::Value json_rename_lumps;

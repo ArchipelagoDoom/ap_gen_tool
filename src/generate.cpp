@@ -1026,6 +1026,9 @@ int generate(game_t* game)
     if (game->full_name != game->ap_name)
         info_json["full_name"] = game->full_name;
 
+    if (game->complevel != -1)
+        info_json["complevel"] = game->complevel;
+
     if (!game->required_wads.empty())
     {
         info_json["wads_required"] = Json::arrayValue;

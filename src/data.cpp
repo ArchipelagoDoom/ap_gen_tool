@@ -156,6 +156,7 @@ void init_worlds(std::vector<std::string> game_json_files, bool summarize)
         {
             game.check_sanity = game_json["settings"].get("check_sanity", false).asBool();
             game.extended_names = game_json["settings"].get("extended_names", false).asBool();
+            game.complevel = game_json["settings"].get("compatibility_level", -1).asInt();
         }
 
         game.ep_count = (int)game_json["episodes"].size();
