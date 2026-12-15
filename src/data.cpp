@@ -5,6 +5,7 @@
 
 #include <onut/Files.h>
 #include <onut/Json.h>
+#include <onut/Strings.h>
 #include <onut/Log.h>
 #include <json/json.h>
 
@@ -79,6 +80,45 @@ void init_data()
         OnScreenMessages::AddError("default_items.json couldn't be loaded, expect issues.");
     if (!onut::loadJson(default_locations, "./assets/json/default_locations.json"))
         OnScreenMessages::AddError("default_locations.json couldn't be loaded, expect issues.");
+}
+
+void init_default_version(game_t* game)
+{
+    if (game->min_version.major != -1)
+        return; // Already manually defined
+
+    game->min_version.major = 2;
+
+    // ---------- 2.1.0 ----------
+
+    game->min_version.minor = 1;
+    game->min_version.revision = 0;
+
+    // Complevel: Any complevel other than the default of -1
+    if (game->complevel != -1)
+        return;
+
+    // Linedef "flip" map tweak: Use on any linedef
+    if (game->json_map_tweaks.isObject())
+    {
+        for (const auto& mapid : game->json_map_tweaks.getMemberNames())
+        {
+            if (!game->json_map_tweaks[mapid].isMember("linedefs"))
+                continue;
+            const Json::Value &linetweaks = game->json_map_tweaks[mapid]["linedefs"];
+
+            for (const auto& lineid : linetweaks.getMemberNames())
+                if (linetweaks[lineid].isMember("flip"))
+                    return;
+        }
+    }
+
+    // ---------- 2.0.0 ----------
+
+    // This is the baseline, if nothing is detected we end up here.
+
+    game->min_version.minor = 0;
+    game->min_version.revision = 0;
 }
 
 void init_worlds(std::vector<std::string> game_json_files, bool summarize)
@@ -157,6 +197,16 @@ void init_worlds(std::vector<std::string> game_json_files, bool summarize)
             game.check_sanity = game_json["settings"].get("check_sanity", false).asBool();
             game.extended_names = game_json["settings"].get("extended_names", false).asBool();
             game.complevel = game_json["settings"].get("compatibility_level", -1).asInt();
+
+            if (game_json["settings"]["minimum_apdoom_version"].isString())
+            {
+                std::string version = game_json["settings"]["minimum_apdoom_version"].asString();
+                if (!game.min_version.setFromString(version))
+                {
+                    OnScreenMessages::AddWarning(game_json_file + "': "
+                        "Invalid minimum_apdoom_version '" + version + "', ignoring.");
+                }
+            }
         }
 
         game.ep_count = (int)game_json["episodes"].size();
@@ -281,7 +331,7 @@ void init_worlds(std::vector<std::string> game_json_files, bool summarize)
             }
         }
         if (game.description.empty())
-            game.description.push_back("%NAME% is a game playable with APDoom version 2.0.0.");
+            game.description.push_back("%NAME% is a game playable with Archipelago Doom.");
 
         // Substitute %NAME% in the description with the game's name.
         for (std::string &descline : game.description)
@@ -309,6 +359,7 @@ void init_worlds(std::vector<std::string> game_json_files, bool summarize)
         game.json_level_select = game_json["level_select"];
         game.loaded = false; // .data.json isn't loaded yet
 
+        init_default_version(&game);
         if (init_maps(game))
         {
             games[game.short_name] = game;

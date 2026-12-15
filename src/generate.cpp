@@ -398,7 +398,10 @@ Json::Value generate_apworld_manifest(game_t *game, const Json::Value &apdoom_js
     }
     json["game"] = game->ap_name;
     json["world_version"] = "2.0." + std::string(buf);
-    json["minimum_ap_version"] = "0.6.3";
+    if (game->min_version.major > 2 || (game->min_version.major == 2 && game->min_version.minor >= 1))
+        json["minimum_ap_version"] = "0.6.5";
+    else
+        json["minimum_ap_version"] = "0.6.3";
     json["__apdoom"] = apdoom_json;
     return json;
 }
@@ -1028,6 +1031,9 @@ int generate(game_t* game)
 
     if (game->complevel != -1)
         info_json["complevel"] = game->complevel;
+
+    if (game->min_version.major > 2 || game->min_version.minor > 0 || game->min_version.revision > 0)
+        info_json["min_version"] = game->min_version.asString();
 
     if (!game->required_wads.empty())
     {

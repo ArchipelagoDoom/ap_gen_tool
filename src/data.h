@@ -239,6 +239,31 @@ struct ap_key_def_t
 };
 
 
+struct version_t
+{
+    int major = -1;
+    int minor = -1;
+    int revision = -1;
+
+    bool setFromString(std::string &value)
+    {
+        int a, b, c;
+        if (std::sscanf(value.c_str(), "%3d.%3d.%3d", &a, &b, &c) != 3)
+            return false;
+
+        major = a;
+        minor = b;
+        revision = c;
+        return true;
+    }
+
+    std::string asString(void)
+    {
+        return (std::to_string(major) + "." + std::to_string(minor) + "." + std::to_string(revision));
+    }
+};
+
+
 struct game_t
 {
     std::string path; // Path to the .game.json file.
@@ -283,6 +308,7 @@ struct game_t
     bool check_sanity = false;
     bool extended_names = false;
     int complevel = -1;
+    version_t min_version;
 
     // JSON structures which need to be preserved unchanged and put in output
     Json::Value json_rename_lumps;

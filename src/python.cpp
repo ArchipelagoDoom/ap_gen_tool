@@ -136,8 +136,14 @@ std::stringstream& Py_CreateInitPy(game_t *game, bool include_tutorials)
     pystream << "    options_dataclass = " << game->ap_class_name << "Options" << std::endl;
     pystream << "    options: " << game->ap_class_name << "Options  # type: ignore" << std::endl;
     pystream << "    web = " << game->ap_class_name << "Web()" << std::endl;
-    pystream << "    required_client_version = (0, 6, 3)  # APDoom version 2.0.0" << std::endl;
+
+    // If a version greater than 2.0.x is required, raise the expected client version.
+    if (game->min_version.major > 2 || (game->min_version.major == 2 && game->min_version.minor >= 1))
+        pystream << "    required_client_version = (0, 6, 5)  # APDoom version 2.1.0" << std::endl;
+    else
+        pystream << "    required_client_version = (0, 6, 3)  # APDoom version 2.0.0" << std::endl;
     pystream << std::endl;
+
     pystream << Py_IndentJoin(WorldOptions_GetAllHooks(game, "class"), 4);
 
     pystream << "    extra_connection_requirements = {" << std::endl;
