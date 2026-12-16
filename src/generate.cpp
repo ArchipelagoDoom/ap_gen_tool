@@ -114,7 +114,6 @@ static GroupedOutput *world = nullptr;
 std::vector<ap_item_t> ap_items;
 std::vector<ap_location_t> ap_locations;
 std::map<std::string, std::set<std::string>> item_name_groups;
-std::map<uintptr_t, std::map<int, int64_t>> level_to_keycards;
 std::map<std::string, ap_item_t*> item_map;
 
 static bool use_extended_names = false; // gross hack, but whatever
@@ -246,14 +245,14 @@ void add_item_name_groups(const std::string name, const std::vector<std::string>
     }
 }
 
-int64_t add_unique(const ap_key_def_t &key_def, item_classification_t classification, const map_thing_t& thing, level_t* level, int index)
+ap_item_t& add_unique(const ap_key_def_t &key_def, item_classification_t classification, const map_thing_t& thing, level_t* level, int index)
 {
     std::string name = level->name + std::string(" - ") + key_def.item.name;
 
-    for (const auto& other_item : ap_items)
+    for (auto& other_item : ap_items)
     {
         if (other_item.name == name)
-            return other_item.id;
+            return other_item;
     }
 
     ap_item_t item;
@@ -268,7 +267,7 @@ int64_t add_unique(const ap_key_def_t &key_def, item_classification_t classifica
 
     add_item_name_groups(name, key_def.item.groups, level);
     ap_items.push_back(item);
-    return item.id;
+    return ap_items.back();
 }
 
 ap_item_t& add_item(const ap_item_def_t &item_def, item_classification_t classification, level_t* level = nullptr)
@@ -589,7 +588,6 @@ int generate(game_t* game)
     ap_items.clear();
     ap_locations.clear();
     item_name_groups.clear();
-    level_to_keycards.clear();
     item_map.clear();
 
     WorldOptions_Init(game);
@@ -660,7 +658,7 @@ int generate(game_t* game)
             {
                 if (key_def.item.doom_type == thing.type)
                 {
-                    level_to_keycards[(uintptr_t)level][0] = add_unique(key_def, PROGRESSION, thing, level, i);
+                    add_unique(key_def, PROGRESSION, thing, level, i);
                     level->keys[key_def.key] = true;
                     level->use_skull[key_def.key] = key_def.use_skull;
                     break;
