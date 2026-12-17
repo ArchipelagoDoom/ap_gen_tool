@@ -102,9 +102,8 @@ struct level_t
     std::string group_name; //lump_name
     std::string music_override;
     std::vector<ap_sector_t> sectors;
-    bool keys[3] = {false};
+    bool keys[MAX_PERLEVEL_KEYS] = {false};
     int location_count = 0;
-    bool use_skull[3] = {false};
     map_t* map = nullptr;
     map_state_t* map_state = nullptr;
 };
@@ -443,12 +442,27 @@ Json::Value generate_game_defs_json(game_t *game, level_map_t& levels_map)
             Json::Value json_level;
 
             json_level["_name"] = level->name;
-            json_level["key"][0] = level->keys[0];
-            json_level["key"][1] = level->keys[1];
-            json_level["key"][2] = level->keys[2];
-            json_level["use_skull"][0] = level->use_skull[0];
-            json_level["use_skull"][1] = level->use_skull[1];
-            json_level["use_skull"][2] = level->use_skull[2];
+
+            // for 2.0.x `use_skull` field compatibility
+            if (!(game->min_version.major > 2 || game->min_version.minor > 0))
+            {
+                // compatibility mode: output key[0, 1, 2], use_skull[0, 1, 2]
+                // note that 2.0.x is limited to three functional key types
+                json_level["key"][0]       = json_level["key"][1]       = json_level["key"][2]       = false;
+                json_level["use_skull"][0] = json_level["use_skull"][1] = json_level["use_skull"][2] = false;
+                for (int key_i = 0; key_i < MAX_PERLEVEL_KEYS; ++key_i)
+                {
+                    if (!level->keys[key_i]) continue;
+                    json_level["key"][key_i % 3] = true;
+                    json_level["use_skull"][key_i % 3] = (key_i >= 3);
+                }
+            }
+            else
+            {
+                // future versions: output key[0, 1, 2, 3, 4, 5]
+                for (int key_i = 0; key_i < MAX_PERLEVEL_KEYS; ++key_i)
+                    json_level["key"][key_i] = level->keys[key_i];
+            }
 
             if (!level->music_override.empty())
                 json_level["music"] = level->music_override;
@@ -660,7 +674,6 @@ int generate(game_t* game)
                 {
                     add_unique(key_def, PROGRESSION, thing, level, i);
                     level->keys[key_def.key] = true;
-                    level->use_skull[key_def.key] = key_def.use_skull;
                     break;
                 }
             }

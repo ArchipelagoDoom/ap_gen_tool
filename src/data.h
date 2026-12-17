@@ -229,11 +229,14 @@ struct ap_item_def_t
 };
 
 
+// This is the maximum amount of unique single-level keys allowed.
+// Global keys (e.g. Hexen) should be in the "progression" group, not "keys".
+#define MAX_PERLEVEL_KEYS 6
+
 struct ap_key_def_t
 {
     ap_item_def_t item;
     int key = -1;
-    bool use_skull = false; // Only relevent for doom games
     std::string region_name;
     Color color;
 };
@@ -297,7 +300,7 @@ struct game_t
     std::vector<ap_item_def_t> unique_filler;
     std::vector<ap_key_def_t> keys;
 
-    Color key_colors[3];
+    Color key_colors[MAX_PERLEVEL_KEYS];
     int ep_count = -1;
     std::vector<std::vector<meta_t>> episodes;
     std::vector<episode_info_t> episode_info;

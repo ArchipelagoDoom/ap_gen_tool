@@ -265,12 +265,31 @@ void init_worlds(std::vector<std::string> game_json_files, bool summarize)
         parse_items(game.unique_useful, item_json["unique_useful"]);
         parse_items(game.unique_filler, item_json["unique_filler"]);
 
+        bool old_useskull_field = false;
         for (const auto& key_json : item_json["keys"])
         {
             ap_key_def_t item;
             parse_item(item.item, key_json);
             item.key = key_json["key"].asInt();
-            item.use_skull = key_json["use_skull"].asBool();
+
+            // Catch the old "use_skull" field (deprecated), and warn if found
+            if (key_json.isMember("use_skull"))
+            {
+                if (!old_useskull_field)
+                {
+                    OnScreenMessages::AddWarning(game_json_file + "': "
+                        "The \"use_skull\" field for \"keys\" is deprecated.\n"
+                        "(Use keys 3, 4, 5 instead of \"use_skull\": true.)");
+                    old_useskull_field = true;
+                }
+                item.key %= 3;
+                if (key_json.get("use_skull", false).asBool() == true)
+                    item.key += 3;
+            }
+
+            if (item.key >= MAX_PERLEVEL_KEYS || item.key < 0) // Ignore out of range keys
+                continue;
+
             item.region_name = key_json["region_name"].asString();
             item.color = Color(key_json["color"][0].asFloat(), key_json["color"][1].asFloat(), key_json["color"][2].asFloat());
             game.key_colors[item.key] = item.color;

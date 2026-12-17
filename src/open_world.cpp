@@ -781,7 +781,7 @@ void reset_level()
     state->world_rules.connections.push_back({0});
 
     // Check for keycards, and create colored regions
-    bool keycards[3] = {false, false, false};
+    bool keycards[MAX_PERLEVEL_KEYS] = {false};
     auto game = get_game(active_level);
     for (int i = 0; i < (int)map->things.size(); ++i)
     {
@@ -800,7 +800,7 @@ void reset_level()
         }
     }
 
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < MAX_PERLEVEL_KEYS; ++i)
     {
         if (keycards[i])
         {
@@ -816,8 +816,8 @@ void reset_level()
             region_t region;
             region.name = key_item.region_name;
             region.tint = key_item.color;
-            region.rules.x = rules_pos.x - (RULES_W * 3 / 2);
-            region.rules.y = rules_pos.y - RULES_H * 3 + i * RULES_H * 3;
+            region.rules.x = rules_pos.x - ((RULES_W * 3 / 2) * (i < 3 ? 1 : -1));
+            region.rules.y = rules_pos.y - RULES_H * 3 + (i % 3) * RULES_H * 3;
             state->regions[0].rules.connections.push_back({(int)state->regions.size()});
             state->regions.push_back(region);
         }
