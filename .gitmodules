@@ -1,3 +1,6 @@
 [submodule "onut"]
 	path = onut
 	url = https://github.com/KScl/onut
+[submodule "assets/include/id1common"]
+	path = assets/include/id1common
+	url = https://github.com/ArchipelagoDoom/id1Common
