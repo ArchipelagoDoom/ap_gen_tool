@@ -134,6 +134,10 @@ ul > li:not(:last-child) {
   padding-bottom: 0.5em;
 }
 
+ul ul > li {
+  padding-bottom: 0em !important;
+}
+
 .inline-code {
   font-family: "Ubuntu Mono";
   background: #E0E0E0;

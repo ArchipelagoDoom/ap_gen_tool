@@ -205,6 +205,17 @@ An extra settings object that enables some additional behaviors if desired. The 
 <ul>
 <li><span class="inline-code key">"extended_names"</span>: If set to <span class="inline-code bool">true</span>, the given "name" of each location in ap_gen_tool will be appended to the name of every location in Archipelago. This makes location names a little longer, and is a considerable amount of work, but tends to ease player confusion about what location is what.</li>
 <li><span class="inline-code key">"check_sanity"</span>: If set to <span class="inline-code bool">true</span>, Check Sanity will be available as an option in the world, and locations can be disabled by default by marking them with the Check Sanity flag. This is recommended for games with excessively high location counts, like Heretic.</li>
+<li><span class="inline-code key">"minimum_apdoom_version"</span>: If set to any string value that resembles a version string (e.g., <span class="inline-code string">"2.1.0"</span>), this sets the minimum version of Archipelago Doom that is allowed to load the game. Under normal circumstances, <i>ap_gen_tool</i> will automatically set this value based on what features your game uses, but it can be set here manually if needed.</li>
+<li><span class="inline-code key">"compatibility_level"</span>: If set to a nonnegative integer, changes the engine behavior of <i>Archipelago Doom</i> to match the given <a href="https://doomwiki.org/wiki/Compatibility#Compatibility_levels">compatibility level</a>. The following options are guaranteed to be available:
+  <ul>
+  <li><span class="inline-code int">0</span>: Doom v1.2</li>
+  <li><span class="inline-code int">1</span>: Doom v1.666</li>
+  <li><span class="inline-code int">2</span>: Doom v1.9</li>
+  <li><span class="inline-code int">3</span>: Ultimate Doom</li>
+  <li><span class="inline-code int">4</span>: Final Doom</li>
+  </ul>
+Further options might be available but are not guaranteed to be supported by <i>Archipelago Doom</i>.
+</li>
 </ul>
 Example:
 <pre>
