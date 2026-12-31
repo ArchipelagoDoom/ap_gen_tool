@@ -447,11 +447,13 @@
                "sectors" : [
                   36,
                   67,
+                  68,
                   69,
                   70,
                   71,
                   72,
                   73,
+                  74,
                   75,
                   76,
                   77,
@@ -652,8 +654,6 @@
                   64,
                   65,
                   66,
-                  68,
-                  74,
                   86,
                   89,
                   90,
@@ -12310,7 +12310,7 @@
                         "target_region" : 0
                      },
                      {
-                        "requirements_and" : [],
+                        "requirements_and" : [ 79 ],
                         "requirements_or" : [],
                         "target_region" : 1
                      }

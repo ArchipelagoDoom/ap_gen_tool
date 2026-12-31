@@ -107,6 +107,12 @@
     },
 
     "map_tweaks":{
+        // The Guard Tower (E1M4)
+        "E1M4":{
+            // Move the hub out of the way of a door.
+            "hub":{"x":1856}
+        },
+
         // The Crypts (E1M7)
         "E1M7":{
             "sectors":{
@@ -118,16 +124,34 @@
             },
             "sidedefs":{
                 // Texture changes for the above
-                "1119":{"lower":"METL2"},
-                "1533":{"lower":"METL2"},
-                "2223":{"lower":"METL2"}
+                "1119":{"lower":"SW1OFF", "y": -32},
+                "1533":{"lower":"MOSSRCK1"},
+                "2223":{"lower":"MOSSRCK1"}
             }
+        },
+
+        // Hell's Maw (E1M8)
+        "E1M8":{
+            // Move the hub out of the way of a door.
+            "hub":{"x":-512, "y":1296}
         },
 
         // The Confluence (E3M3)
         "E3M3":{
             // Move the hub to a reachable position.
             "hub":{"x":-256, "y":-1088}
+        },
+
+        // Catafalque (E4M1)
+        "E4M1":{
+            // Move the hub out of the way of a door.
+            "hub":{"y":-1312}
+        },
+
+        // Courtyard (E5M4)
+        "E5M4":{
+            // Move the hub out of the way of a door.
+            "hub":{"x":-96,"y":224}
         },
 
         // Hydratyr (E5M5)
