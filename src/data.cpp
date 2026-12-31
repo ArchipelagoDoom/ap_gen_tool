@@ -98,7 +98,8 @@ void init_default_version(game_t* game)
     if (game->complevel != -1)
         return;
 
-    // Linedef "flip" map tweak: Use on any linedef
+    // Linedef map tweaks: Use of "flip" on any linedef
+    // Linedef map tweaks: Use of generalized line specials on any linedef
     if (game->json_map_tweaks.isObject())
     {
         for (const auto& mapid : game->json_map_tweaks.getMemberNames())
@@ -108,8 +109,12 @@ void init_default_version(game_t* game)
             const Json::Value &linetweaks = game->json_map_tweaks[mapid]["linedefs"];
 
             for (const auto& lineid : linetweaks.getMemberNames())
+            {
                 if (linetweaks[lineid].isMember("flip"))
                     return;
+                if (linetweaks[lineid].get("special", 0).asInt() >= 0x2F80)
+                    return;
+            }
         }
     }
 
